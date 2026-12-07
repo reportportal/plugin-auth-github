@@ -186,7 +186,7 @@ public class GitHubExtension implements AuthExtension, DisposableBean {
 
   @Override
   public Optional<String> getAuthIntegrationType() {
-    return Optional.of("github");
+    return Optional.of(PLUGIN_ID);
   }
 
 

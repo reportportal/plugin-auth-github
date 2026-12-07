@@ -30,6 +30,7 @@ import static com.epam.reportportal.auth.integration.converter.RegistrationParam
 import static com.epam.reportportal.auth.integration.converter.RegistrationParam.TOKEN_URI;
 import static com.epam.reportportal.auth.integration.converter.RegistrationParam.USER_INFO_ENDPOINT_NAME_ATTR;
 import static com.epam.reportportal.auth.integration.converter.RegistrationParam.USER_INFO_ENDPOINT_URI;
+import static com.epam.reportportal.extension.github.oauth.GitHubOAuthProvider.PROVIDER_NAME;
 import static java.util.Optional.ofNullable;
 
 import com.epam.reportportal.auth.integration.handler.impl.strategy.AuthIntegrationStrategy;
@@ -66,16 +67,16 @@ public class GitHubIntegrationStrategy extends AuthIntegrationStrategy {
 
   @Override
   protected void populateIntegrationDetails(Integration integration, IntegrationRQ integrationRq) {
-    integration.setName(integration.getType().getName());
+    integration.setName(PROVIDER_NAME);
 
     var params = integrationRq.getIntegrationParams();
 
-    ClientRegistration springRegistration = CommonOAuth2Provider.GITHUB.getBuilder(integration.getType().getName())
+    ClientRegistration springRegistration = CommonOAuth2Provider.GITHUB.getBuilder(PROVIDER_NAME)
         .clientId((String) integrationRq.getIntegrationParams().get(CLIENT_ID))
         .clientSecret((String) integrationRq.getIntegrationParams().get(CLIENT_SECRET))
         .redirectUri(CALL_BACK_URL)
         .scope("read:user", "user:email", "read:org")
-        .clientName(integration.getType().getName())
+        .clientName(PROVIDER_NAME)
         .build();
 
     log.debug("GitHub OAuth registration: {}", springRegistration);
