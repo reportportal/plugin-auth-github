@@ -84,7 +84,7 @@ tasks.register('generateMarketplaceManifest') {
             license      : 'Apache-2.0',
             category     : 'authorization',
             compatibility: [reportportal: '>=25.1'],
-            homepage     : 'https://github.com/reportportal/plugin-auth-github',
+            homepage     : 'https://reportportal.io/docs/integrations/authorization/GitHub/',
             access       : 'public',
     ]
     inputs.property('manifest', manifest)
