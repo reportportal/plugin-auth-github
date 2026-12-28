@@ -24,6 +24,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
@@ -85,12 +88,34 @@ public class GitHubClient {
     });
   }
 
-  public List<OrganizationResource> getUserOrganizations(UserResource user) {
+  /**
+   * Returns organizations of the authenticated user, including private memberships. Organizations that
+   * restrict OAuth apps and have not approved this one may be missing. Pages are requested lazily, as
+   * the stream is consumed.
+   */
+  public Stream<OrganizationResource> getUserOrganizations(UserResource user) {
     log.debug("getUserOrganizations: login={}", user.getLogin());
-    // /user/orgs returns all memberships of the authenticated user, including
-    // private ones. The public /users/{login}/orgs endpoint only lists
-    // publicized memberships.
-    return get(GITHUB_BASE_URL + "/user/orgs").body(new ParameterizedTypeReference<>() {
+    return getOrganizations(GITHUB_BASE_URL + "/user/orgs");
+  }
+
+  /**
+   * Returns organizations where the user's membership is public. Does not depend on OAuth app approval.
+   * Pages are requested lazily, as the stream is consumed.
+   */
+  public Stream<OrganizationResource> getUserPublicOrganizations(UserResource user) {
+    log.debug("getUserPublicOrganizations: login={}", user.getLogin());
+    return getOrganizations(GITHUB_BASE_URL + "/users/" + user.getLogin() + "/orgs");
+  }
+
+  private Stream<OrganizationResource> getOrganizations(String url) {
+    return IntStream.iterate(1, page -> page + 1)
+        .mapToObj(page -> getOrganizationsPage(url, page))
+        .takeWhile(Predicate.not(List::isEmpty))
+        .flatMap(List::stream);
+  }
+
+  private List<OrganizationResource> getOrganizationsPage(String url, int page) {
+    return get(url + "?per_page=100&page=" + page).body(new ParameterizedTypeReference<>() {
     });
   }
 

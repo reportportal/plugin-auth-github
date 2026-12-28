@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
@@ -84,15 +85,19 @@ public class GitHubOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     if (allowedOrgs.isEmpty()) {
       return;
     }
-    boolean hasAccess = client.getUserOrganizations(user)
-        .stream()
-        .map(OrganizationResource::getLogin)
-        .filter(Objects::nonNull)
-        .anyMatch(login -> allowedOrgs.stream().anyMatch(login::equalsIgnoreCase));
+    boolean hasAccess = containsAllowed(client.getUserOrganizations(user), allowedOrgs)
+        || containsAllowed(client.getUserPublicOrganizations(user), allowedOrgs);
 
     if (!hasAccess) {
       throw new OAuth2AuthenticationException(new OAuth2Error("access_denied",
           "User '" + user.getLogin() + "' does not belong to allowed GitHub organization", null));
     }
+  }
+
+  private static boolean containsAllowed(Stream<OrganizationResource> organizations, List<String> allowedOrgs) {
+    return organizations
+        .map(OrganizationResource::getLogin)
+        .filter(Objects::nonNull)
+        .anyMatch(login -> allowedOrgs.stream().anyMatch(login::equalsIgnoreCase));
   }
 }
